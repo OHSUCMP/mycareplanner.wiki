@@ -10,28 +10,25 @@ During active development of features or bug-fixes, follow these guidelines:
 * Merge the PR or tag another developer if review is required.
 * Continue creating branches for each issue and creating Pull Requests when merging.
 
-## Step 2: Merge and test the main branch
+## Step 2: Merge and test the main branch in POC
 
 Everything should be merged up to main for server testing. Github Actions will create a [Docker image](https://github.com/OHSUCMP/mycareplanner/pkgs/container/mycareplanner) when a push to main occurs.
 
-Once the action completes successfully, ssh to coach-dev and do the following:
+Once the action completes successfully, ssh to mccecare.ohsu.edu and do the following:
 
 ```
-cd /usr/local/public-coach
-docker compose pull
+cd /usr/local/mcc_staging/docker
+docker stop mycareplanner-poc
+docker rm mycareplanner-poc
+sh ./rebuild_mycareplanner.sh main
+docker start mycareplanner-poc
 ```
 
-Make any necessary changes to application.properties at /usr/local/public-coach/docker_data/coach. You only need to make changes here if you need to override values that differ from the source application properties file at src/main/resources in the COACH repository.
+Update the [wiki](https://github.com/OHSUCMP/mycareplanner/wiki/) folder by adding a new Testing Notes document, and update the [Sidebar](https://github.com/OHSUCMP/mycareplanner/wiki/_Sidebar/_edit) to add the new version to the top of the list. The new candidate version should follow [semantic versioning principles](https://semver.org/). Add testing instructions for the POC and other environments. Let the OHSU team know the POC instance is ready for testing, and provide a deadline of one week for completion. **During this time, no additional commits should be made to main except bug fixes. If active development is occurring, merge it to the develop branch in the meantime.** (Epic team will not need notification at this point, but we might want to include other sites if they want to test.) If bugs are found, repeat this step with new PRs to main.
 
-```
-sudo systemctl restart coach-docker
-```
+## Step 3: Cut a New Release
 
-Update the [wiki](https://github.com/OHSUCMP/coach/wiki/) folder by adding a new Testing Notes document, and update the [Sidebar](https://github.com/OHSUCMP/coach/wiki/_Sidebar/_edit) to add the new version to the top of the list. The new candidate version should follow [semantic versioning principles](https://semver.org/). Add testing instructions for the sandbox and other environments. Let the OHSU team know the sandbox is ready for testing, and provide a deadline of one week for completion. **During this time, no additional commits should be made to main except bug fixes. If active development is occurring, merge it to the develop branch in the meantime.** (Epic team will not need notification at this point, but we might want to include other sites if they want to test.) If bugs are found, repeat this step with new PRs to main.
-
-## Step 3: Release COACH and deploy to POC
-
-Once sandbox testing is complete, make a release for POC. First, edit the _.env_ file and set version to match the new release version in the `REACT_APP_VERSION` property. (e.g. Change 1.4.0-SNAPSHOT to 1.4.0). Commit and push to main. (No PR is needed for this.) Draft a new release at this [link](https://github.com/OHSUCMP/mycareplanner/releases/new).
+Once POC testing is complete using what's current on `main`, it's time to craft a new release. First, edit the _.env_ file and set version to match the new release version in the `REACT_APP_VERSION` property. (e.g. change `build: v2.9.0-SNAPSHOT (forked @ v2.4.2)` to `build: v2.9.0 (forked @ v2.4.2)`). Commit and push to main. (No PR is needed for this.) Draft a new release at this [link](https://github.com/OHSUCMP/mycareplanner/releases/new).
 
 Under "Choose a Tag", type in the new release version and select 'Create a new Tag':
 
@@ -41,40 +38,33 @@ Provide a release name following this format:
 ```
 MyCarePlanner Version 2.9.0
 ```
-Press the "Generate Release Notes" button to populate the change information. Additional notes should also be added here if there are breaking changes. For example, for release 1.4.0, which includes changes to the REDCap integration, the changes to application.properties should be documented here. It is also a good idea to check the commit log and make sure all important changes are documented in the release notes.
+Press the "Generate Release Notes" button to populate the change information. Additional notes should also be added here if there are breaking changes. It is also a good idea to check the commit log and make sure all important changes are documented in the release notes.
 
-Publish the release. Once Github actions have completed, update the COACH pom to a new snapshot version assuming only patches will be needed (e.g. 1.4.1-SNAPSHOT) and commit and push to master. This version does not have to match what the next release version will actually be. Make your best guess, then adjust the version in your next release if more than patches were done.
+Publish the release. Once GitHub actions have completed, update the MyCarePlanner _.env_ file to a new snapshot version assuming only patches will be needed (e.g. 1.4.1-SNAPSHOT) and commit and push to master. This version does not have to match what the next release version will actually be. Make your best guess, then adjust the version in your next release if more than patches were done.
 
-To deploy the release to POC, ssh to coach-dev and do the following, checking out a new branch for the tagged release:
-
-```
-cd /usr/local/coach/coach
-git checkout master
-git pull
-git tag (to see the tags available)
-git checkout tags/v1.4.0 -b v1.4.0 (replace with the version of interest)
-```
-Make any necessary changes to application.properties at /usr/local/coach/conf/coach. This file is used IN PLACE of the application properties file at src/main/resources in the COACH repository, so all key/value pairs must be present. Then restart:
+To deploy the release to POC, ssh to _mccecare.ohsu.edu_ and do the following, checking out a new branch for the tagged release:
 
 ```
-sudo systemctl restart coach-forking
+cd /usr/local/mcc_staging/docker
+docker stop mycareplanner-poc
+docker rm mycareplanner-poc
+sh ./rebuild_mycareplanner.sh v2.9.0
+docker start mycareplanner-poc
 ```
 
-Update the [Testing Notes](https://github.com/OHSUCMP/coach/wiki/Testing-Notes) document if needed, and let the team know that POC is ready for testing. This communication should include the Epic team. If additional bugs are found, make changes to the repository and start the process over with sandbox testing.
+Update the [Testing Notes](https://github.com/OHSUCMP/mycareplanner/wiki/Testing-Notes) document if needed, and let the team know that POC is ready for testing. This communication should include the Epic team. If additional bugs are found, make changes to the repository and start the process over with sandbox testing.
 
 ## Step 4: Deploy to Production
 
-Once the sandbox is thoroughly tested, push the release to production. This will be essentially the same process as the POC deployment. ssh to coach and check out a new branch for the tagged release:
+Once MyCarePlanner on POC is thoroughly tested, push the release to production. This will be essentially the same process as the POC deployment. ssh to _mccecare.ohsu.edu_ and do the following:
 
 ```
-cd /usr/local/coach/coach
-git checkout master
-git pull
-git tag (to see the tags available)
-git checkout tags/v1.4.0 -b v1.4.0 (replace with the version of interest)
+cd /usr/local/mcc_prod/docker
+docker stop mycareplanner-prod
+docker rm mycareplanner-prod
+sh ./rebuild_mycareplanner.sh v2.9.0
+docker start mycareplanner-prod
 ```
-
-Make any necessary changes to application.properties at /usr/local/coach/conf/coach. This may have different settings than POC. Restart the app. This may need to be timed after hours to avoid interruption. If there are additional things that require production testing, update the notes and let all parties know, including other sites.
 
 
 
