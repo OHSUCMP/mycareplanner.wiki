@@ -6,13 +6,13 @@ During active development of features or bug-fixes, follow these guidelines:
 
 * Create an issue to track the work
 * Perform the work in a branch. Ideally, this will be a branch of main, but during active sandbox testing "develop" can be used. It may be helpful to put the issue number in the commit messages for the branch, or name the branch for the issue.
-* When the work is complete, create a [Pull Request](https://github.com/OHSUCMP/coach/pulls) for it. Begin the PR description with the issue number, and keep the description short. (e.g. "#81: Low BP logic in graph display") This is what gets automatically copied to release notes. Having a PR ensures the work is added to the notes, while a direct commit to main does not. (I am not sure what happens when the PR is created against the develop branch instead of main. I will update these instructions when I find out.)
+* When the work is complete, create a [Pull Request](https://github.com/OHSUCMP/mycareplanner/pulls) for it. Begin the PR description with the issue number, and keep the description short. (e.g. "#81: Low BP logic in graph display") This is what gets automatically copied to release notes. Having a PR ensures the work is added to the notes, while a direct commit to main does not. (I am not sure what happens when the PR is created against the develop branch instead of main. I will update these instructions when I find out.)
 * Merge the PR or tag another developer if review is required.
 * Continue creating branches for each issue and creating Pull Requests when merging.
 
 ## Step 2: Merge and test the main branch
 
-Everything should be merged up to main for server testing. Github Actions will create a [Docker image](https://github.com/OHSUCMP/coach/pkgs/container/coach) and a jar when a push to main occurs.
+Everything should be merged up to main for server testing. Github Actions will create a [Docker image](https://github.com/OHSUCMP/mycareplanner/pkgs/container/mycareplanner) when a push to main occurs.
 
 Once the action completes successfully, ssh to coach-dev and do the following:
 
